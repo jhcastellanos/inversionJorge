@@ -7,6 +7,7 @@ import DiscordJoinButton from './DiscordJoinButton';
 import MemberLogoutButton from './MemberLogoutButton';
 import PlatformPreferencesBar from './PlatformPreferencesBar';
 import type { StaffAlertCounts } from '../../lib/staffAlertCounts';
+import { PLATFORM_SITE_ADMIN_ROUTES } from '../../lib/platformSiteAdminNav';
 
 function ShieldIcon({ className }: { className?: string }) {
   return (
@@ -83,6 +84,34 @@ function OneOnOneAdminIcon({ className }: { className?: string }) {
   );
 }
 
+function SiteAdminIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M19.4 15a7.97 7.97 0 0 0 .1-2 7.97 7.97 0 0 0-.1-2l2-1.2a1 1 0 0 0 .5-.9l-.4-3.1a1 1 0 0 0-.8-.8l-2.9-.4a7.2 7.2 0 0 0-1.7-1l-1.3-2.6a1 1 0 0 0-.9-.5h-3.2a1 1 0 0 0-.9.5L8.2 3.5a7.2 7.2 0 0 0-1.7 1l-2.9.4a1 1 0 0 0-.8.8l-.4 3.1a1 1 0 0 0 .5.9L5 11a7.97 7.97 0 0 0-.1 2 7.97 7.97 0 0 0 .1 2l-2 1.2a1 1 0 0 0-.5.9l.4 3.1a1 1 0 0 0 .8.8l2.9.4c.5.4 1.1.7 1.7 1l1.3 2.6a1 1 0 0 0 .9.5h3.2a1 1 0 0 0 .9-.5l1.3-2.6c.6-.3 1.2-.6 1.7-1l2.9-.4a1 1 0 0 0 .8-.8l.4-3.1a1 1 0 0 0-.5-.9l-2-1.2Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function siteAdminNavActive(href: string, pathname: string): boolean {
+  if (href === '/app/admin/dashboard') {
+    return pathname === href || pathname.startsWith('/app/admin/courses');
+  }
+  if (href === '/app/admin/memberships') {
+    return pathname === href || pathname.startsWith('/app/admin/memberships/');
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 function ChatAlertIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -115,7 +144,7 @@ export default function PlatformShell({
   userName: string;
   showAdminNav?: boolean;
   showSupportAlertsNav?: boolean;
-  /** false para rol Admin (gestiona 1-a-1 en /admin) */
+  /** false para rol Admin (gestiona 1-a-1 en la plataforma) */
   showOneOnOneNav?: boolean;
   staffAlertCounts?: StaffAlertCounts;
   /** Badge en «Reunión 1-1» para el miembro (pago o respuesta pendiente) */
@@ -123,8 +152,6 @@ export default function PlatformShell({
 }) {
   const pathname = usePathname();
   const { t } = usePlatformPreferences();
-  const adminEventsActive = pathname === '/app/gestionar-eventos';
-  const academyActive = pathname === '/app/academy-manager';
   const supportAlertsActive = pathname === '/app/gestionar-consultas';
   const oneOnOneAdminActive = pathname === '/app/gestionar-reuniones-1a1';
 
@@ -206,22 +233,35 @@ export default function PlatformShell({
                     />
                   </>
                 )}
-                {showAdminNav && (
-                  <>
+              </div>
+            </div>
+          )}
+
+          {showAdminNav && (
+            <div className="pt-4 mt-4 border-t ventic-border">
+              <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider ventic-muted">
+                {t('nav.siteAdmin')}
+              </p>
+              <div className="space-y-1.5">
+                {PLATFORM_SITE_ADMIN_ROUTES.map((item) => {
+                  const icon =
+                    item.segment === 'academy-manager' ? (
+                      <BookIcon className="w-4 h-4" />
+                    ) : item.segment === 'gestionar-eventos' ? (
+                      <ShieldIcon className="w-4 h-4" />
+                    ) : (
+                      <SiteAdminIcon className="w-4 h-4" />
+                    );
+                  return (
                     <AdminNavLink
-                      href="/app/academy-manager"
-                      active={academyActive}
-                      label={t('nav.academyManager')}
-                      icon={<BookIcon className="w-4 h-4" />}
+                      key={item.href}
+                      href={item.href}
+                      active={siteAdminNavActive(item.href, pathname)}
+                      label={t(item.labelKey)}
+                      icon={icon}
                     />
-                    <AdminNavLink
-                      href="/app/gestionar-eventos"
-                      active={adminEventsActive}
-                      label={t('nav.manageEvents')}
-                      icon={<ShieldIcon className="w-4 h-4" />}
-                    />
-                  </>
-                )}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -277,20 +317,16 @@ export default function PlatformShell({
                   </>
                 )}
                 {showAdminNav && (
-                  <>
-                    <Link
-                      href="/app/academy-manager"
-                      className={academyActive ? 'text-ventic-accent text-sm font-semibold' : 'ventic-muted text-sm'}
-                    >
-                      {t('nav.academyManager')}
-                    </Link>
-                    <Link
-                      href="/app/gestionar-eventos"
-                      className={adminEventsActive ? 'text-ventic-accent text-sm font-semibold' : 'ventic-muted text-sm'}
-                    >
-                      {t('nav.manageEvents')}
-                    </Link>
-                  </>
+                  <Link
+                    href="/app/admin/dashboard"
+                    className={
+                      siteAdminNavActive('/app/admin/dashboard', pathname)
+                        ? 'text-ventic-accent text-sm font-semibold'
+                        : 'ventic-muted text-sm'
+                    }
+                  >
+                    {t('nav.siteAdmin')}
+                  </Link>
                 )}
               </>
             )}

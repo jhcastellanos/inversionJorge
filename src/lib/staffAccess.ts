@@ -93,7 +93,19 @@ export async function requireStaffPage(options?: { requireManageContent?: boolea
   const staff = await getStaffFromCookies();
   if (!staff) redirect('/admin/login');
   if (options?.requireManageContent && !staff.capabilities.canManagePlatformContent) {
-    redirect('/admin/dashboard');
+    redirect('/app/admin/dashboard');
+  }
+  return staff;
+}
+
+/** Panel de administración del sitio dentro de /app (solo rol platform admin). */
+export async function requirePlatformAdminPage(options?: { requireManageContent?: boolean }) {
+  const staff = await getStaffFromCookies();
+  if (!staff || staff.platformRole !== 'admin') {
+    redirect('/app');
+  }
+  if (options?.requireManageContent && !staff.capabilities.canManagePlatformContent) {
+    redirect('/app/admin/dashboard');
   }
   return staff;
 }

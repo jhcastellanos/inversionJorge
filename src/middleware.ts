@@ -14,6 +14,10 @@ export function middleware(req: NextRequest) {
 
   if (pathname.startsWith('/app')) {
     const token = req.cookies.get('member_token')?.value;
+    const adminToken = req.cookies.get('admin_token')?.value;
+    if (pathname.startsWith('/app/admin') && adminToken) {
+      return NextResponse.next();
+    }
     if (!token) {
       return NextResponse.redirect(new URL('/', req.url));
     }

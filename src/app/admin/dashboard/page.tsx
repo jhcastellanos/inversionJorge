@@ -1,60 +1,8 @@
-import { Course } from '../../../lib/models';
-import Link from 'next/link';
-import AdminPageWrapper from '../../../components/AdminPageWrapper';
+import { redirect } from 'next/navigation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export default async function AdminDashboard() {
-  const courses = await Course.findAll();
-  return (
-    <AdminPageWrapper active="courses">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-semibold text-gray-900">Courses</h2>
-          <Link
-            href="/admin/courses/new"
-            className="bg-gradient-to-r from-blue-600 to-blue-900 text-white px-6 py-2 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-900 transition-all"
-          >
-            + Add Course
-          </Link>
-        </div>
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {courses.map((c: any) => (
-                <tr key={c.Id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 text-sm text-gray-900">{c.Id}</td>
-                  <td className="px-6 py-4 text-sm font-medium text-gray-900">{c.Title}</td>
-                  <td className="px-6 py-4 text-sm">
-                    <span
-                      className={`px-2 py-1 rounded-full text-xs font-semibold ${c.IsActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}
-                    >
-                      {c.IsActive ? 'Active' : 'Inactive'}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-sm space-x-3">
-                    <Link href={`/admin/courses/${c.Id}/edit`} className="text-blue-600 hover:text-blue-700 font-medium">
-                      Edit
-                    </Link>
-                    <Link href={`/admin/courses/${c.Id}/purchases`} className="text-green-600 hover:text-green-700 font-medium">
-                      Purchases
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </main>
-    </AdminPageWrapper>
-  );
+export default function LegacyAdminDashboardRedirect() {
+  redirect('/app/admin/dashboard');
 }

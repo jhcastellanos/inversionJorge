@@ -25,19 +25,19 @@ export default function AdminNav({ active, showPlatformContent = true }: AdminNa
           <div className="flex items-center gap-8">
             <h1 className="text-xl font-bold text-gray-900">Panel de Administración</h1>
             <div className="flex gap-4">
-              <Link href="/admin/dashboard" className={linkClass(active === 'courses')}>
+              <Link href="/app/admin/dashboard" className={linkClass(active === 'courses')}>
                 Cursos
               </Link>
-              <Link href="/admin/memberships" className={linkClass(active === 'memberships')}>
+              <Link href="/app/admin/memberships" className={linkClass(active === 'memberships')}>
                 Membresías
               </Link>
-              <Link href="/admin/subscriptions" className={linkClass(active === 'subscriptions')}>
+              <Link href="/app/admin/subscriptions" className={linkClass(active === 'subscriptions')}>
                 Suscripciones
               </Link>
-              <Link href="/admin/referrals" className={linkClass(active === 'referrals')}>
+              <Link href="/app/admin/referrals" className={linkClass(active === 'referrals')}>
                 Referidos
               </Link>
-              <Link href="/admin/platform-users" className={linkClass(active === 'platform-users')}>
+              <Link href="/app/admin/platform-users" className={linkClass(active === 'platform-users')}>
                 Usuarios plataforma
               </Link>
               <Link href="/app/gestionar-consultas" className={linkClass(active === 'support-tickets')}>
@@ -47,7 +47,7 @@ export default function AdminNav({ active, showPlatformContent = true }: AdminNa
                 1-1 (plataforma)
               </Link>
               {showPlatformContent && (
-                <Link href="/admin/platform-content" className={linkClass(active === 'platform-content')}>
+                <Link href="/app/admin/platform-content" className={linkClass(active === 'platform-content')}>
                   Clases / Calendario
                 </Link>
               )}

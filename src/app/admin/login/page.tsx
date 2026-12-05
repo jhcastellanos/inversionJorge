@@ -25,7 +25,7 @@ export default function AdminLoginPage() {
       
       if (res.ok && data.success) {
         // Force full page reload to ensure cookie is set
-        window.location.assign('/admin/dashboard');
+        window.location.assign('/app/admin/dashboard');
         return;
       } else {
         setError(data.error || 'Invalid credentials');

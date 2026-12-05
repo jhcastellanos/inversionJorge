@@ -1,5 +1,5 @@
 import AdminNav from './AdminNav';
-import { requireStaffPage } from '../lib/staffAccess';
+import { requirePlatformAdminPage, requireStaffPage } from '../lib/staffAccess';
 
 type AdminNavActive =
   | 'courses'
@@ -14,13 +14,22 @@ type AdminNavActive =
 export default async function AdminPageWrapper({
   active,
   requireManageContent,
+  embedded,
   children,
 }: {
   active: AdminNavActive;
   requireManageContent?: boolean;
+  /** Render inside PlatformShell (/app/admin/*) without legacy top nav */
+  embedded?: boolean;
   children: React.ReactNode;
 }) {
-  const staff = await requireStaffPage({ requireManageContent });
+  const staff = embedded
+    ? await requirePlatformAdminPage({ requireManageContent })
+    : await requireStaffPage({ requireManageContent });
+
+  if (embedded) {
+    return <div className="max-w-7xl mx-auto w-full">{children}</div>;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
