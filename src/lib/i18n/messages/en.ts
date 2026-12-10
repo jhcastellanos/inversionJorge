@@ -43,6 +43,7 @@ export const en: Messages = {
     liveNowTitle: 'LIVE NOW',
     upcomingTitle: 'UPCOMING EVENTS',
     noMoreEvents: 'No more scheduled events.',
+    featuredVideo: 'Featured video',
     join: 'Join',
     details: 'Details',
     calendar: 'Calendar',

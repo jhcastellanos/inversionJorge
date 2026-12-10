@@ -23,6 +23,8 @@ import {
   type SerializedEvent,
 } from '../../lib/platformEventDisplay';
 import PlatformEventEditorForm, { type EventEditorPayload } from './PlatformEventEditorForm';
+import PlatformHomeVideoAdminSection from './PlatformHomeVideoAdminSection';
+import type { PlatformHomeVideoRow } from '../../lib/platformHomeVideo';
 
 function EventsList({ initialEvents }: { initialEvents: SerializedEvent[] }) {
   const { isDark } = useAdminPanelTheme();
@@ -347,10 +349,17 @@ function EventsList({ initialEvents }: { initialEvents: SerializedEvent[] }) {
   );
 }
 
-export default function PlatformEventsManagePanel({ initialEvents }: { initialEvents: SerializedEvent[] }) {
+export default function PlatformEventsManagePanel({
+  initialEvents,
+  initialHomeVideo,
+}: {
+  initialEvents: SerializedEvent[];
+  initialHomeVideo?: PlatformHomeVideoRow;
+}) {
   const { t } = usePlatformPreferences();
   return (
     <AdminPanelChrome title={t('admin.events.title')} subtitle={t('admin.events.subtitle')}>
+      {initialHomeVideo ? <PlatformHomeVideoAdminSection initial={initialHomeVideo} /> : null}
       <EventsList initialEvents={initialEvents} />
     </AdminPanelChrome>
   );

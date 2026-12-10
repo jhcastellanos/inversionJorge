@@ -8,6 +8,7 @@ export type PlatformUserRow = {
   google_id: string | null;
   stripe_customer_id: string | null;
   discord_user_id: string | null;
+  discord_username: string | null;
   platform_role: string | null;
   platform_role_manual?: boolean;
   alumno_access_until: Date | null;
@@ -203,11 +204,37 @@ export const PlatformUser = {
   },
 
   async setDiscordUserId(id: number, discordUserId: string | null) {
+    return this.setDiscordLink(id, discordUserId, null);
+  },
+
+  async findByDiscordUserId(discordUserId: string): Promise<PlatformUserRow | null> {
     const client = await pool.connect();
     try {
       const result = await client.query(
-        `UPDATE platform_users SET discord_user_id = $1, updated_at = NOW() WHERE id = $2 RETURNING *`,
-        [discordUserId, id]
+        `SELECT * FROM platform_users WHERE discord_user_id = $1 LIMIT 1`,
+        [discordUserId.trim()]
+      );
+      return result.rows[0] ?? null;
+    } finally {
+      client.release();
+    }
+  },
+
+  async setDiscordLink(
+    id: number,
+    discordUserId: string | null,
+    discordUsername: string | null
+  ): Promise<PlatformUserRow | null> {
+    const { ensurePlatformUserDiscordSchema } = await import('./platformUserDiscordSchema');
+    await ensurePlatformUserDiscordSchema();
+    const client = await pool.connect();
+    try {
+      const result = await client.query(
+        `UPDATE platform_users
+         SET discord_user_id = $1, discord_username = $2, updated_at = NOW()
+         WHERE id = $3
+         RETURNING *`,
+        [discordUserId, discordUsername, id]
       );
       return result.rows[0] ?? null;
     } finally {

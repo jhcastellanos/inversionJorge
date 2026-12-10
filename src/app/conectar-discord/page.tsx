@@ -22,6 +22,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   discord_state: 'La sesión de vinculación expiró. Intenta de nuevo.',
   discord_save: 'No pudimos guardar tu usuario de Discord.',
   discord_callback: 'Error al conectar con Discord. Intenta otra vez.',
+  discord_in_use: 'Esa cuenta de Discord ya está vinculada a otro usuario de la plataforma.',
 };
 
 type PageProps = { searchParams?: { error?: string; next?: string } };

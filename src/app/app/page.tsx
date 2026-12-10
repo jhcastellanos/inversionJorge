@@ -6,6 +6,7 @@ import { getStaffAlertCountsIfNeeded } from '../../lib/staffAlertCounts';
 import { countMemberOneOnOneActions } from '../../lib/oneOnOneMemberAlerts';
 import { isPlatformStaffRole } from '../../lib/platformRoles';
 import { PlatformCalendarEvent } from '../../lib/platformContent';
+import { PlatformHomeVideo } from '../../lib/platformHomeVideo';
 import {
   filterEventsByMemberAccess,
   isEventVisibleOnHome,
@@ -51,6 +52,8 @@ export default async function AppHomePage() {
   const memberOneOnOneActions =
     access.role !== 'admin' ? await countMemberOneOnOneActions(user.id) : 0;
 
+  const homeVideo = await PlatformHomeVideo.getPublishedForHome();
+
   return (
     <>
       {staffAlertCounts && <StaffHomeAlerts counts={staffAlertCounts} />}
@@ -60,6 +63,7 @@ export default async function AppHomePage() {
         contactSupportForRoleUpgrade={access.contactSupportForRoleUpgrade}
         live={live.map(serializeEvent)}
         upcoming={upcoming.map(serializeEvent)}
+        homeVideo={homeVideo ? { title: homeVideo.title, embed: homeVideo.embed } : null}
       />
     </>
   );

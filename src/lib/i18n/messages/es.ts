@@ -41,6 +41,7 @@ export const es = {
     liveNowTitle: 'EN VIVO AHORA',
     upcomingTitle: 'PRÓXIMOS EVENTOS',
     noMoreEvents: 'Sin más eventos programados.',
+    featuredVideo: 'Video destacado',
     join: 'Unirse',
     details: 'Detalles',
     calendar: 'Calendario',

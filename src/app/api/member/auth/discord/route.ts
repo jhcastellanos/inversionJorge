@@ -7,17 +7,33 @@ import {
   getDiscordOAuthConfig,
 } from '../../../../../lib/discordOAuth';
 import { safeMemberNextPath } from '../../../../../lib/memberDiscordGate';
+import { assertCanChangeDiscord } from '../../../../../lib/memberDiscordChange';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const STATE_COOKIE = 'discord_oauth_state';
 const NEXT_COOKIE = 'discord_oauth_next';
+const MODE_COOKIE = 'discord_oauth_mode';
 
 export async function GET(req: NextRequest) {
   const session = getMemberFromRequest(req);
   if (!session) {
     return NextResponse.redirect(new URL('/', req.url));
+  }
+
+  const modeParam = req.nextUrl.searchParams.get('mode');
+  const isChangeMode = modeParam === 'change';
+  if (isChangeMode) {
+    const allowed = await assertCanChangeDiscord(session.userId);
+    if (!allowed.ok) {
+      return NextResponse.redirect(
+        new URL(
+          `/app/cambiar-discord?error=${encodeURIComponent('discord_change_not_allowed')}`,
+          req.url
+        )
+      );
+    }
   }
 
   const { clientId, clientSecret } = getDiscordOAuthConfig();
@@ -47,6 +63,16 @@ export async function GET(req: NextRequest) {
   const next = safeMemberNextPath(req.nextUrl.searchParams.get('next'));
   if (next) {
     res.cookies.set(NEXT_COOKIE, next, {
+      httpOnly: true,
+      path: '/',
+      maxAge: 600,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+    });
+  }
+
+  if (isChangeMode) {
+    res.cookies.set(MODE_COOKIE, 'change', {
       httpOnly: true,
       path: '/',
       maxAge: 600,

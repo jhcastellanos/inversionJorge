@@ -8,6 +8,8 @@ import {
 } from '../../lib/platformRoles';
 import { getMembershipPresentation, findPlanDefinition } from '../../lib/membershipPlans';
 import { usePlatformPreferences } from './PlatformPreferencesProvider';
+import ChangeDiscordSection from './ChangeDiscordSection';
+import type { DiscordChangeEligibility } from '../../lib/memberDiscordChange';
 
 type Sub = { membershipName: string; status: string; stripeSubscriptionId: string };
 
@@ -17,6 +19,7 @@ type Props = {
   subscriptions: Sub[];
   membershipCatalog?: Array<{ Name: string; MonthlyPrice: number | string; Description?: string }>;
   monthlyBasePrice: number;
+  discordChange?: DiscordChangeEligibility;
 };
 
 function roleAccessSummary(role: PlatformRole | null, subscriptionActive: boolean) {
@@ -49,6 +52,7 @@ export default function PlatformMembershipPanel({
   subscriptions,
   membershipCatalog = [],
   monthlyBasePrice,
+  discordChange,
 }: Props) {
   const { t, locale } = usePlatformPreferences();
   const primarySub = subscriptions[0];
@@ -113,6 +117,14 @@ export default function PlatformMembershipPanel({
           </div>
         )}
       </section>
+
+      {discordChange?.canChange ? (
+        <ChangeDiscordSection
+          canChange
+          discordUserId={discordChange.discordUserId}
+          discordUsername={discordChange.discordUsername}
+        />
+      ) : null}
 
       <section className="rounded-2xl border ventic-border ventic-surface p-6 shadow-sm">
         <p className="text-xs font-bold uppercase tracking-wider text-[var(--ventic-accent-muted)] mb-3">

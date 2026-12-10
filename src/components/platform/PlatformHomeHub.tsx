@@ -11,12 +11,15 @@ import {
   liveEventTierLabelForLocale,
 } from '../../lib/platformLocaleFormat';
 import { getEventJoinUrl, type SerializedEvent } from '../../lib/platformEventDisplay';
+import PlatformHomeVideoPlayer from './PlatformHomeVideoPlayer';
+import type { VideoEmbed } from '../../lib/videoEmbed';
 
 type Props = {
   user: { full_name: string; email: string };
   contactSupportForRoleUpgrade?: boolean;
   live: SerializedEvent[];
   upcoming: SerializedEvent[];
+  homeVideo?: { title: string | null; embed: VideoEmbed } | null;
 };
 
 function EventListRow({
@@ -80,6 +83,7 @@ export default function PlatformHomeHub({
   contactSupportForRoleUpgrade,
   live,
   upcoming,
+  homeVideo,
 }: Props) {
   const { t, locale } = usePlatformPreferences();
   const hero = live[0] ?? upcoming[0] ?? null;
@@ -104,6 +108,14 @@ export default function PlatformHomeHub({
           <ContactSupportRoleBanner />
         </div>
       )}
+
+      {homeVideo ? (
+        <PlatformHomeVideoPlayer
+          title={homeVideo.title}
+          embed={homeVideo.embed}
+          defaultTitle={t('home.featuredVideo')}
+        />
+      ) : null}
 
       {hero ? (
         <article className="rounded-2xl border ventic-border ventic-surface p-6 sm:p-8 shadow-sm">
