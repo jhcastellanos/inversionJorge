@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { requireMemberSession } from '../../../../lib/getCurrentMember';
 import AcademyManagerPanel from '../../../../components/platform/AcademyManagerPanel';
 import { PlatformAcademyModule } from '../../../../lib/platformAcademy';
+import { PlatformHomeVideo } from '../../../../lib/platformHomeVideo';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,5 +18,19 @@ export default async function AcademyManagerPage() {
     modules = [];
   }
 
-  return <AcademyManagerPanel initialModules={modules} />;
+  let featuredLessonId: number | null = null;
+  try {
+    const homeVideo = await PlatformHomeVideo.getRow();
+    featuredLessonId =
+      typeof homeVideo.academy_lesson_id === 'number' ? homeVideo.academy_lesson_id : null;
+  } catch {
+    featuredLessonId = null;
+  }
+
+  return (
+    <AcademyManagerPanel
+      initialModules={modules}
+      initialFeaturedLessonId={featuredLessonId}
+    />
+  );
 }

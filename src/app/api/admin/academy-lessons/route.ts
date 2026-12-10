@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireStaffApi } from '../../../../lib/staffAccess';
 import { PlatformAcademyLesson, type LessonType } from '../../../../lib/platformAcademy';
+import { applyAcademyLessonHomeFeature } from '../../../../lib/academyLessonHomeFeature';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -28,5 +29,13 @@ export async function POST(req: NextRequest) {
     sort_order: typeof body.sort_order === 'number' ? body.sort_order : undefined,
     is_published: typeof body.is_published === 'boolean' ? body.is_published : undefined,
   });
+  if (body.feature_on_home === true) {
+    try {
+      await applyAcademyLessonHomeFeature(row.id, true);
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'No se pudo vincular al inicio';
+      return NextResponse.json({ error: message, lesson: row }, { status: 400 });
+    }
+  }
   return NextResponse.json({ lesson: row }, { status: 201 });
 }

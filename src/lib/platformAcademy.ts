@@ -154,6 +154,16 @@ export const PlatformAcademyModule = {
 };
 
 export const PlatformAcademyLesson = {
+  async findById(id: number): Promise<PlatformAcademyLessonRow | null> {
+    const client = await pool.connect();
+    try {
+      const result = await client.query(`SELECT * FROM platform_academy_lessons WHERE id = $1`, [id]);
+      return (result.rows[0] as PlatformAcademyLessonRow) ?? null;
+    } finally {
+      client.release();
+    }
+  },
+
   async create(data: {
     module_id: number;
     lesson_code: string;

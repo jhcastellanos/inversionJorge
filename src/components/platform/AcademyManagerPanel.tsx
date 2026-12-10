@@ -192,10 +192,12 @@ function AcademyModuleForm({
 
 function AcademyLessonForm({
   state,
+  featuredLessonId,
   onCancel,
   onSaved,
 }: {
   state: LessonFormState;
+  featuredLessonId: number | null;
   onCancel: () => void;
   onSaved: () => void;
 }) {
@@ -211,6 +213,10 @@ function AcademyLessonForm({
   const [fileUrl, setFileUrl] = useState(state.lesson?.file_url ?? '');
   const [duration, setDuration] = useState(state.lesson?.duration_label ?? '15:30');
   const [fileSize, setFileSize] = useState<number | null>(state.lesson?.file_size_bytes ?? null);
+  const canFeatureOnHome = lessonType === 'video' || lessonType === 'link';
+  const [featureOnHome, setFeatureOnHome] = useState(
+    Boolean(state.lesson && featuredLessonId === state.lesson.id)
+  );
 
   useEffect(() => {
     setLessonCode(state.lesson?.lesson_code ?? state.defaultCode);
@@ -219,8 +225,9 @@ function AcademyLessonForm({
     setFileUrl(state.lesson?.file_url ?? '');
     setDuration(state.lesson?.duration_label ?? '15:30');
     setFileSize(state.lesson?.file_size_bytes ?? null);
+    setFeatureOnHome(Boolean(state.lesson && featuredLessonId === state.lesson.id));
     setError(null);
-  }, [state]);
+  }, [state, featuredLessonId]);
 
   const uploadFile = async (file: File) => {
     setUploading(true);
@@ -299,6 +306,7 @@ function AcademyLessonForm({
         file_url: lessonType === 'link' ? fileUrl : fileUrl || null,
         duration_label: duration,
         file_size_bytes: fileSize,
+        feature_on_home: canFeatureOnHome && featureOnHome,
       };
       if (isEdit && state.lesson) {
         const res = await fetch(`/api/admin/academy-lessons/${state.lesson.id}`, {
@@ -306,7 +314,10 @@ function AcademyLessonForm({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
-        if (!res.ok) throw new Error('No se pudo actualizar');
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(typeof data.error === 'string' ? data.error : 'No se pudo actualizar');
+        }
       } else {
         const res = await fetch('/api/admin/academy-lessons', {
           method: 'POST',
@@ -415,6 +426,23 @@ function AcademyLessonForm({
             <input value={duration} onChange={(e) => setDuration(e.target.value)} className={adminField(isDark)} />
           </label>
         </div>
+        {canFeatureOnHome && fileUrl.trim() && (
+          <label className="flex items-start gap-3 cursor-pointer rounded-xl border ventic-border px-4 py-3 bg-ventic-accent-soft/30">
+            <input
+              type="checkbox"
+              checked={featureOnHome}
+              onChange={(e) => setFeatureOnHome(e.target.checked)}
+              className="mt-1 h-4 w-4 rounded border ventic-border"
+            />
+            <span className="text-sm ventic-text">
+              <span className="font-semibold block">Mostrar en el inicio de la plataforma</span>
+              <span className="ventic-muted text-xs mt-0.5 block">
+                Aparece en <span className="font-medium">/app</span> para todos los miembros. Solo puede haber un
+                video destacado; si activas este, reemplaza el anterior.
+              </span>
+            </span>
+          </label>
+        )}
         <div className="flex flex-wrap gap-2 pt-2 border-t ventic-border">
           <button
             type="submit"
@@ -434,6 +462,7 @@ function AcademyLessonForm({
 
 function ModuleList({
   modules,
+  featuredLessonId,
   reload,
   onAddModule,
   onEditModule,
@@ -441,6 +470,7 @@ function ModuleList({
   onEditLesson,
 }: {
   modules: ModuleRow[];
+  featuredLessonId: number | null;
   reload: () => void;
   onAddModule: () => void;
   onEditModule: (mod: ModuleRow) => void;
@@ -547,6 +577,11 @@ function ModuleList({
                           {lesson.lesson_type === 'link' && '🔗 '}
                           {lesson.title}
                         </p>
+                        {featuredLessonId === lesson.id && (
+                          <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-[var(--ventic-accent)]/15 text-[var(--ventic-accent)]">
+                            Inicio
+                          </span>
+                        )}
                         <p className={`text-xs mt-0.5 ventic-muted`}>
                           {lesson.lesson_code}
                           {lesson.duration_label ? ` · ${lesson.duration_label}` : ''}
@@ -595,18 +630,33 @@ function ModuleList({
   );
 }
 
-function AcademyManagerInner({ initialModules }: { initialModules: ModuleRow[] }) {
+function AcademyManagerInner({
+  initialModules,
+  initialFeaturedLessonId,
+}: {
+  initialModules: ModuleRow[];
+  initialFeaturedLessonId: number | null;
+}) {
   const { isDark } = useAdminPanelTheme();
   const { t } = usePlatformPreferences();
   const [modules, setModules] = useState(initialModules);
+  const [featuredLessonId, setFeaturedLessonId] = useState<number | null>(initialFeaturedLessonId);
   const [moduleForm, setModuleForm] = useState<ModuleFormState | null>(null);
   const [lessonForm, setLessonForm] = useState<LessonFormState | null>(null);
 
   const reload = useCallback(async () => {
-    const res = await fetch('/api/admin/academy-modules');
-    if (res.ok) {
-      const data = await res.json();
+    const [modsRes, homeRes] = await Promise.all([
+      fetch('/api/admin/academy-modules'),
+      fetch('/api/admin/platform-home-video'),
+    ]);
+    if (modsRes.ok) {
+      const data = await modsRes.json();
       setModules(data.modules ?? []);
+    }
+    if (homeRes.ok) {
+      const data = await homeRes.json();
+      const id = data.homeVideo?.academy_lesson_id;
+      setFeaturedLessonId(typeof id === 'number' ? id : null);
     }
   }, []);
 
@@ -673,6 +723,7 @@ function AcademyManagerInner({ initialModules }: { initialModules: ModuleRow[] }
       {lessonForm && (
         <AcademyLessonForm
           state={lessonForm}
+          featuredLessonId={featuredLessonId}
           onCancel={() => setLessonForm(null)}
           onSaved={() => void reload()}
         />
@@ -705,6 +756,7 @@ function AcademyManagerInner({ initialModules }: { initialModules: ModuleRow[] }
       </div>
       <ModuleList
         modules={modules}
+        featuredLessonId={featuredLessonId}
         reload={() => void reload()}
         onAddModule={openModuleCreate}
         onEditModule={openModuleEdit}
@@ -715,11 +767,20 @@ function AcademyManagerInner({ initialModules }: { initialModules: ModuleRow[] }
   );
 }
 
-export default function AcademyManagerPanel({ initialModules }: { initialModules: ModuleRow[] }) {
+export default function AcademyManagerPanel({
+  initialModules,
+  initialFeaturedLessonId,
+}: {
+  initialModules: ModuleRow[];
+  initialFeaturedLessonId: number | null;
+}) {
   const { t } = usePlatformPreferences();
   return (
     <AdminPanelChrome title={t('admin.academy.title')} subtitle={t('admin.academy.subtitle')}>
-      <AcademyManagerInner initialModules={initialModules} />
+      <AcademyManagerInner
+        initialModules={initialModules}
+        initialFeaturedLessonId={initialFeaturedLessonId}
+      />
     </AdminPanelChrome>
   );
 }

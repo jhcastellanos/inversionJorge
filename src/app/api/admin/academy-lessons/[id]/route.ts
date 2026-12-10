@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireStaffApi } from '../../../../../lib/staffAccess';
 import { PlatformAcademyLesson, type LessonType } from '../../../../../lib/platformAcademy';
+import {
+  applyAcademyLessonHomeFeature,
+  refreshHomeVideoIfAcademyLesson,
+} from '../../../../../lib/academyLessonHomeFeature';
+import { PlatformHomeVideo } from '../../../../../lib/platformHomeVideo';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,6 +34,16 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   if (typeof body.is_published === 'boolean') patch.is_published = body.is_published;
   const row = await PlatformAcademyLesson.update(id, patch);
   if (!row) return NextResponse.json({ error: 'No encontrado' }, { status: 404 });
+  try {
+    if (typeof body.feature_on_home === 'boolean') {
+      await applyAcademyLessonHomeFeature(id, body.feature_on_home);
+    } else {
+      await refreshHomeVideoIfAcademyLesson(id);
+    }
+  } catch (e) {
+    const message = e instanceof Error ? e.message : 'No se pudo actualizar el inicio';
+    return NextResponse.json({ error: message, lesson: row }, { status: 400 });
+  }
   return NextResponse.json({ lesson: row });
 }
 
@@ -39,6 +54,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   if (!Number.isFinite(id)) {
     return NextResponse.json({ error: 'ID inválido' }, { status: 400 });
   }
+  await PlatformHomeVideo.clearAcademyLessonLink(id);
   await PlatformAcademyLesson.delete(id);
   return NextResponse.json({ ok: true });
 }

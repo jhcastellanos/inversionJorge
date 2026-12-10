@@ -75,7 +75,9 @@ export default function PlatformHomeVideoAdminSection({
       <h2 className="text-lg font-bold ventic-text">Video en Inicio</h2>
       <p className="text-sm ventic-muted mt-1">
         Aparece en <span className="font-medium ventic-text">/app</span> para todos los miembros con acceso.
-        YouTube, Vimeo o enlace directo <code className="text-xs">.mp4</code>.
+        También puedes marcar un video en{' '}
+        <span className="font-medium ventic-text">Gestor de academia</span> al editar la lección. Aquí puedes
+        pegar YouTube, Vimeo o <code className="text-xs">.mp4</code> manualmente (desvincula la lección).
       </p>
 
       <div className="mt-5 space-y-4">
