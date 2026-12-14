@@ -5,7 +5,7 @@ export const MEMBER_AUTH_NEXT_COOKIE = 'member_auth_next';
 /** Tras login/registro: ruta segura o flujo estándar del portal. */
 export function postAuthDestination(returnTo?: string | null): string {
   const safe = safeMemberNextPath(returnTo);
-  return safe ?? '/onboarding';
+  return safe ?? '/unirse';
 }
 
 /** Ruta sin Discord vinculado. */

@@ -23,6 +23,7 @@ export const en: Messages = {
     siteAdminReferrals: 'Referrals',
     siteAdminUsers: 'Platform users',
     siteAdminLegacyContent: 'Classes / calendar',
+    siteAdminLanding: 'Landing / promos',
     academyManager: 'Academy Manager',
     manageEvents: 'Manage events',
     logout: 'Log out',

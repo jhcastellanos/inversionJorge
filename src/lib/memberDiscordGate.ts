@@ -39,5 +39,5 @@ export async function postDiscordLinkDestination(
   const user = await PlatformUser.findById(userId);
   if (!user) return '/';
   const access = await getMemberAccess(user);
-  return access.hasAccess ? '/app' : '/onboarding';
+  return access.hasAccess ? '/app' : '/unirse';
 }

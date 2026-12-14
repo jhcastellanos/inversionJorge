@@ -67,7 +67,7 @@ export default async function ReunionOneOnOneLayout({ children }: { children: Re
       />
       <div className="max-w-3xl mx-auto px-4 py-6">
         <ReunionPageHeader />
-        <Link href="/onboarding" className="text-sm font-semibold ventic-muted hover:underline">
+        <Link href="/unirse" className="text-sm font-semibold ventic-muted hover:underline">
           Volver a configuración de cuenta
         </Link>
       </div>

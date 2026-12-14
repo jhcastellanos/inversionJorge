@@ -57,7 +57,7 @@ export default async function DudasLayout({ children }: { children: React.ReactN
       <MarketingTopBar sessionBar={<MemberPublicSessionBar hasAccess={false} />} />
       <div className="max-w-3xl mx-auto px-4 pt-6">
         <DudasPageHeader showOneOnOne={showOneOnOne} />
-        <Link href="/onboarding" className="text-sm font-semibold ventic-muted hover:underline">
+        <Link href="/unirse" className="text-sm font-semibold ventic-muted hover:underline">
           Volver a configuración de cuenta
         </Link>
       </div>

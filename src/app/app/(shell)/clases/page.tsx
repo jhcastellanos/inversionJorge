@@ -20,7 +20,7 @@ export default async function ClasesPage() {
           Necesitas un rol asignado (mínimo Estudiante) para acceder a la academia.
         </p>
         <Link
-          href="/onboarding"
+          href="/unirse"
           className="inline-block mt-6 rounded-lg bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white"
         >
           Activar acceso

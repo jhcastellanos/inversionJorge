@@ -21,6 +21,7 @@ export const es = {
     siteAdminReferrals: 'Referidos',
     siteAdminUsers: 'Usuarios plataforma',
     siteAdminLegacyContent: 'Clases / calendario',
+    siteAdminLanding: 'Landing / promos',
     academyManager: 'Gestor de academia',
     manageEvents: 'Gestionar eventos',
     logout: 'Cerrar sesión',

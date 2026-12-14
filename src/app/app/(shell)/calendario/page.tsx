@@ -27,7 +27,7 @@ export default async function CalendarioPage() {
         <h1 className="text-2xl font-bold text-amber-900">Calendario</h1>
         <p className="mt-3 text-amber-800">Necesitas un rol asignado para ver eventos.</p>
         <Link
-          href="/onboarding"
+          href="/unirse"
           className="inline-block mt-6 rounded-lg bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white"
         >
           Activar acceso

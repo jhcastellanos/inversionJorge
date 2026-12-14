@@ -64,7 +64,7 @@ export default function MemberAuthForm({
       } else if (data.access?.hasAccess) {
         router.push('/app');
       } else {
-        router.push('/onboarding');
+        router.push(postAuthDestination('/unirse'));
       }
       router.refresh();
     } catch (err) {

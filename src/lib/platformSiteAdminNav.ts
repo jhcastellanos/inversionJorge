@@ -6,6 +6,7 @@ export const PLATFORM_SITE_ADMIN_ROUTES = [
   { href: '/app/admin/referrals', segment: 'referrals', labelKey: 'nav.siteAdminReferrals' as const },
   { href: '/app/admin/platform-users', segment: 'platform-users', labelKey: 'nav.siteAdminUsers' as const },
   { href: '/app/admin/platform-content', segment: 'platform-content', labelKey: 'nav.siteAdminLegacyContent' as const },
+  { href: '/app/admin/landing-promotion', segment: 'landing-promotion', labelKey: 'nav.siteAdminLanding' as const },
   { href: '/app/academy-manager', segment: 'academy-manager', labelKey: 'nav.academyManager' as const },
   { href: '/app/gestionar-eventos', segment: 'gestionar-eventos', labelKey: 'nav.manageEvents' as const },
 ] as const;

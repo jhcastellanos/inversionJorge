@@ -149,14 +149,14 @@ export default async function SubscriptionSuccessPage({
       if (user) {
         const fresh = (await PlatformUser.findById(user.id)) ?? user;
         if (!userHasDiscordLinked(fresh)) {
-          redirect(discordLinkDestination('/onboarding'));
+          redirect(discordLinkDestination('/unirse'));
         }
         const access = await getMemberAccess(fresh);
         if (access.hasAccess) redirect('/app');
         redirect(postAuthDestination(null));
       }
     }
-    redirect(signupUrlForEnrollment('/conectar-discord?next=/onboarding'));
+    redirect(signupUrlForEnrollment('/conectar-discord?next=/unirse'));
 
     const periodEnd = new Date(stripeSubscription.current_period_end * 1000);
 

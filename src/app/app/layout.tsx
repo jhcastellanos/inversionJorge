@@ -12,7 +12,7 @@ export default async function MemberAppLayout({ children }: { children: React.Re
   let { user, access } = await requireMemberSession();
 
   if (!access.hasAccess) {
-    redirect('/onboarding');
+    redirect('/unirse');
   }
 
   await syncOnboardingIfHasAccess(user, access);

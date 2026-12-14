@@ -109,6 +109,9 @@ function siteAdminNavActive(href: string, pathname: string): boolean {
   if (href === '/app/admin/memberships') {
     return pathname === href || pathname.startsWith('/app/admin/memberships/');
   }
+  if (href === '/app/admin/landing-promotion') {
+    return pathname === href;
+  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
