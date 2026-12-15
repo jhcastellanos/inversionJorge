@@ -14,6 +14,7 @@ type User = {
   full_name: string;
   stripe_customer_id: string | null;
   discord_user_id: string | null;
+  discord_username: string | null;
   platform_role: string | null;
   platform_role_manual?: boolean;
   onboarding_completed: boolean;
@@ -47,6 +48,8 @@ export default function PlatformUsersAdminPanel() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [draftStripe, setDraftStripe] = useState<Record<number, string>>({});
+  const [draftDiscord, setDraftDiscord] = useState<Record<number, string>>({});
+  const [draftDiscordUsername, setDraftDiscordUsername] = useState<Record<number, string>>({});
   const [draftRole, setDraftRole] = useState<Record<number, string>>({});
   const [canDeleteUsers, setCanDeleteUsers] = useState(false);
 
@@ -68,6 +71,28 @@ export default function PlatformUsersAdminPanel() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const linkDiscord = async (userId: number) => {
+    const discord_user_id = draftDiscord[userId] ?? '';
+    const discord_username = draftDiscordUsername[userId]?.trim() ?? '';
+    setError(null);
+    setSuccess(null);
+    const res = await fetch(`/api/admin/platform-users/${userId}/link-discord`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        discord_user_id,
+        discord_username: discord_username || null,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'Error al vincular Discord');
+      return;
+    }
+    setSuccess('Discord actualizado correctamente');
+    await load();
+  };
 
   const linkStripe = async (userId: number) => {
     const stripe_customer_id = draftStripe[userId]?.trim();
@@ -205,7 +230,12 @@ export default function PlatformUsersAdminPanel() {
                     <td className="px-4 py-3">
                       <LinkBadge linked={hasDiscord} label="Discord" />
                       {hasDiscord && (
-                        <p className="mt-1 text-xs font-mono text-gray-500 break-all">{u.discord_user_id}</p>
+                        <>
+                          <p className="mt-1 text-xs font-mono text-gray-500 break-all">{u.discord_user_id}</p>
+                          {u.discord_username ? (
+                            <p className="text-xs text-gray-500">@{u.discord_username}</p>
+                          ) : null}
+                        </>
                       )}
                     </td>
                     <td className="px-4 py-3">
@@ -239,6 +269,38 @@ export default function PlatformUsersAdminPanel() {
                           >
                             Guardar rol
                           </button>
+                        </div>
+                        <div>
+                          <p className="text-xs text-gray-500 mb-1">Vincular Discord</p>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            placeholder="ID numérico de Discord"
+                            value={draftDiscord[u.id] ?? u.discord_user_id ?? ''}
+                            onChange={(e) =>
+                              setDraftDiscord((prev) => ({ ...prev, [u.id]: e.target.value }))
+                            }
+                            className="rounded border px-2 py-1 text-xs w-full max-w-[180px] font-mono"
+                          />
+                          <input
+                            type="text"
+                            placeholder="usuario (opcional)"
+                            value={draftDiscordUsername[u.id] ?? u.discord_username ?? ''}
+                            onChange={(e) =>
+                              setDraftDiscordUsername((prev) => ({ ...prev, [u.id]: e.target.value }))
+                            }
+                            className="mt-1 rounded border px-2 py-1 text-xs w-full max-w-[180px]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => linkDiscord(u.id)}
+                            className="mt-1 text-xs font-semibold text-blue-900 hover:underline text-left block"
+                          >
+                            Guardar Discord
+                          </button>
+                          <p className="mt-1 text-[10px] text-gray-400 max-w-[200px]">
+                            Deja el ID vacío y guarda para desvincular. Sincroniza rol Trader en el servidor si aplica.
+                          </p>
                         </div>
                         <div>
                           <p className="text-xs text-gray-500 mb-1">Vincular Stripe</p>
