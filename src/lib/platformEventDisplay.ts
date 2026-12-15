@@ -8,8 +8,6 @@ import {
   type EventLevel,
   type LiveEventTier,
 } from './platformRoles';
-import { resolveEventDiscordVoiceUrl } from './discordLiveVoice';
-
 const DISPLAY_TZ = 'America/New_York';
 
 /** Ventana en vivo en inicio: desde `starts_at` hasta +3 h (también si no hay `ends_at` en BD). */
@@ -155,13 +153,12 @@ export type HomeFeedEvent = SerializedEvent & {
   discordChannelLabel: string;
 };
 
-/** Ruta interna que valida acceso y redirige al canal de voz en Discord. */
-export function getEventJoinUrl(ev: {
-  id?: number;
-  zoom_url?: string | null;
-}): string | null {
+/**
+ * Ruta interna que valida acceso en el servidor y redirige al canal de Discord.
+ * No comprobar env de Discord en el cliente (solo existe en servidor).
+ */
+export function getEventJoinUrl(ev: { id?: number }): string | null {
   if (ev.id == null) return null;
-  if (!resolveEventDiscordVoiceUrl(ev)) return null;
   return `/api/member/calendar-events/${ev.id}/join`;
 }
 

@@ -45,6 +45,7 @@ export const es = {
     noMoreEvents: 'Sin más eventos programados.',
     featuredVideo: 'Video destacado',
     join: 'Unirse',
+    joinLiveDiscord: 'Entrar al canal en vivo',
     details: 'Detalles',
     calendar: 'Calendario',
     staffAlertsTitle: 'Pendientes de revisión',

@@ -47,6 +47,7 @@ export const en: Messages = {
     noMoreEvents: 'No more scheduled events.',
     featuredVideo: 'Featured video',
     join: 'Join',
+    joinLiveDiscord: 'Join live voice channel',
     details: 'Details',
     calendar: 'Calendar',
     staffAlertsTitle: 'Needs your review',
