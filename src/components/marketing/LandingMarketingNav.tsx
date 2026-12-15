@@ -28,15 +28,15 @@ export default function LandingMarketingNav({ showBootcampNav, sessionBar }: Pro
 
   return (
     <nav className="ventic-surface border-b ventic-border sticky top-0 z-40">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-3">
-        <Link href="/" className="min-w-0" onClick={() => setOpen(false)}>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <Link href="/" className="min-w-0 lg:justify-self-start text-center lg:text-left" onClick={() => setOpen(false)}>
           <p className="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-[var(--ventic-accent)]">
             Inversión Real
           </p>
           <p className="text-sm sm:text-base font-bold ventic-text truncate">Con Jorge y Guille</p>
         </Link>
 
-        <div className="hidden lg:flex items-center gap-5 text-sm font-medium ventic-muted">
+        <div className="hidden lg:flex items-center justify-center gap-5 text-sm font-medium ventic-muted">
           {links.map((l) => (
             <a key={l.href} href={l.href} className="hover:text-[var(--ventic-accent)] transition-colors">
               {l.label}
@@ -44,14 +44,14 @@ export default function LandingMarketingNav({ showBootcampNav, sessionBar }: Pro
           ))}
         </div>
 
-        <div className="flex items-center gap-2 ml-auto lg:ml-0">
+        <div className="flex items-center gap-2 ml-auto lg:ml-0 lg:justify-self-end">
           <PlatformPreferencesBar />
           <DiscordJoinButton variant="outline" className="hidden sm:inline-flex" />
           {sessionBar ?? (
             <>
               <Link
-                href="/?auth=login"
-                className="hidden sm:inline text-sm font-medium ventic-muted hover:ventic-text px-2"
+                href={anchor('acceso')}
+                className="text-sm font-medium ventic-muted hover:ventic-text px-2"
               >
                 Iniciar sesión
               </Link>
@@ -86,7 +86,7 @@ export default function LandingMarketingNav({ showBootcampNav, sessionBar }: Pro
             </a>
           ))}
           {!sessionBar && (
-            <Link href="/?auth=login" className="block text-sm font-medium ventic-muted" onClick={() => setOpen(false)}>
+            <Link href={anchor('acceso')} className="block text-sm font-medium ventic-muted" onClick={() => setOpen(false)}>
               Iniciar sesión
             </Link>
           )}

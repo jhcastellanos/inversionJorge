@@ -22,7 +22,7 @@ export default function LandingAuthPanel({
     }`;
 
   return (
-    <div className="w-full max-w-md mx-auto lg:mx-0 lg:max-w-none">
+    <div className="w-full max-w-md mx-auto text-left">
       <div className="rounded-2xl border ventic-border ventic-surface p-6 sm:p-8 shadow-sm">
         <p className="text-xs uppercase tracking-[0.2em] text-[var(--ventic-accent-muted)] mb-3">Acceso al CRM</p>
         <div className="flex gap-2 mb-6 p-1 rounded-xl border ventic-border bg-ventic-accent-soft/30">

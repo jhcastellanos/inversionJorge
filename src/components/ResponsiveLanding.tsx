@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import CourseCard from './CourseCard';
 import AlumnoPackageCard from './AlumnoPackageCard';
+import CompleteCoursePackageCard from './CompleteCoursePackageCard';
+import type { CompleteCoursePackagePublicInfo } from '../lib/completeCoursePackagePublicTypes';
 import MembershipCard from './MembershipCard';
 import { getMonthlyBasePrice, sortMembershipsByPlanOrder } from '../lib/membershipPlans';
 
@@ -11,11 +13,13 @@ export default function ResponsiveLanding({
   memberships,
   variant = 'landing',
   stickyOffset = 73,
+  completePackage,
 }: {
   courses: any[];
   memberships: any[];
   variant?: 'landing' | 'ventic';
   stickyOffset?: number;
+  completePackage?: CompleteCoursePackagePublicInfo;
 }) {
   const [activeTab, setActiveTab] = useState<'memberships' | 'courses'>('memberships');
   const monthlyBasePrice = getMonthlyBasePrice(memberships);
@@ -162,10 +166,12 @@ export default function ResponsiveLanding({
           <div className="mx-auto mb-8 max-w-3xl text-center">
             <h2 className={`text-3xl font-extrabold sm:text-4xl ${headingClass}`}>Cursos y Clases Grabadas</h2>
             <p className={`mt-3 ${subClass}`}>
-              <strong>Paquete Cursos (Stripe):</strong> 1 año de rol Estudiante desde la compra. Otros cursos:
-              pago único según cada producto.
+              El <strong>paquete completo</strong> incluye todas las clases grabadas de por vida, una sesión 1-a-1 y
+              un mes de acceso Trader en Discord. Otros cursos pueden venderse por separado.
             </p>
           </div>
+
+          {completePackage && <CompleteCoursePackageCard info={completePackage} />}
 
           <AlumnoPackageCard />
 

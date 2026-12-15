@@ -5,6 +5,8 @@ import { getActiveSubscriptionInfo } from './memberSubscriptionSync';
 import { isPlatformStaffRole, parsePlatformRole, type PlatformRole } from './platformRoles';
 import { resolveAutomatedMembershipRole } from './resolveMemberPlatformRole';
 import { userHasActiveAlumnoAccess } from './memberAlumnoAccess';
+import { userHasActiveTraderBundle } from './memberCompleteCoursePackage';
+import { ensurePlatformUserCompletePackageSchema } from './platformUserCompletePackageSchema';
 import { ensurePlatformUserAlumnoSchema } from './platformUserAlumnoSchema';
 import { PlatformUser, type PlatformUserRow } from './platformUsers';
 import { ensurePlatformUserDiscordSchema } from './platformUserDiscordSchema';
@@ -72,6 +74,7 @@ export async function syncMemberEntitlementsForUser(
 ): Promise<EntitlementSyncResult | null> {
   await ensurePlatformUserDiscordSchema();
   await ensurePlatformUserAlumnoSchema();
+  await ensurePlatformUserCompletePackageSchema();
   await ensurePlatformUserRoleManualSchema();
   const user = await PlatformUser.findById(userId);
   if (!user) return null;
@@ -123,9 +126,12 @@ export async function syncMemberEntitlementsForUser(
     ? await isStripeMembershipActiveForUser(user)
     : false;
 
+  const traderBundleActive = userHasActiveTraderBundle(user);
+  const traderAccessActive = subscriptionActive || traderBundleActive;
+
   const alumnoAccessActive = userHasActiveAlumnoAccess(user);
   const targetRole: PlatformRole = resolveAutomatedMembershipRole(
-    subscriptionActive,
+    traderAccessActive,
     alumnoAccessActive
   );
 
@@ -142,7 +148,7 @@ export async function syncMemberEntitlementsForUser(
   let discordResult;
   const discordUserId = currentUser.discord_user_id ?? user.discord_user_id;
   if (discordUserId) {
-    discordResult = await syncDiscordTraderRole(discordUserId, subscriptionActive);
+    discordResult = await syncDiscordTraderRole(discordUserId, traderAccessActive);
   }
 
   return {

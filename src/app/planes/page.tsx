@@ -8,6 +8,7 @@ import { verifyMemberJwt, MEMBER_COOKIE } from '../../lib/memberAuth';
 import { PlatformUser } from '../../lib/platformUsers';
 import { getMemberAccess } from '../../lib/memberAccess';
 import { discordLinkDestination, signupUrlForEnrollment } from '../../lib/memberEnrollmentFlow';
+import { getCompleteCoursePackagePublicInfo } from '../../lib/completeCoursePackageConfig';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +36,7 @@ export default async function PlanesPage() {
 
   const courses = await Course.findActive();
   const memberships = await Membership.findActive();
+  const completePackage = await getCompleteCoursePackagePublicInfo();
 
   const customOrder = [3, 9, 8];
   const sortedCourses = courses.sort((a: { Id: number }, b: { Id: number }) => {
@@ -59,7 +61,12 @@ export default async function PlanesPage() {
         </p>
       </section>
 
-      <ResponsiveLanding courses={sortedCourses} memberships={memberships} variant="ventic" />
+      <ResponsiveLanding
+        courses={sortedCourses}
+        memberships={memberships}
+        variant="ventic"
+        completePackage={completePackage}
+      />
 
       <footer className="ventic-surface border-t ventic-border mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center ventic-muted text-sm">

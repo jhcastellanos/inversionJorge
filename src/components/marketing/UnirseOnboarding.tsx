@@ -63,7 +63,7 @@ export default function UnirseOnboarding({
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 pb-16 space-y-4">
+    <div className="max-w-2xl mx-auto px-4 pb-16 space-y-4 text-center">
       <header className="pt-6 pb-4">
         <p className="text-xs font-bold uppercase tracking-wider text-[var(--ventic-accent)]">
           Proceso guiado · {intent === 'bootcamp' ? 'Bootcamp' : 'VIP'}
@@ -90,7 +90,7 @@ export default function UnirseOnboarding({
         {!step2Done && (
           <Link
             href={`/api/member/auth/discord?next=${encodeURIComponent('/unirse')}`}
-            className="inline-flex mt-4 rounded-lg bg-[#5865F2] px-5 py-2.5 text-sm font-bold text-white"
+            className="inline-flex mt-4 mx-auto sm:mx-0 rounded-lg bg-[#5865F2] px-5 py-2.5 text-sm font-bold text-white"
           >
             Conectar mi cuenta de Discord
           </Link>
@@ -110,7 +110,7 @@ export default function UnirseOnboarding({
         {!step3Done && (
           <Link
             href="/planes"
-            className="inline-flex mt-4 rounded-lg bg-[var(--ventic-accent)] px-5 py-2.5 text-sm font-bold text-white"
+            className="inline-flex mt-4 mx-auto sm:mx-0 rounded-lg bg-[var(--ventic-accent)] px-5 py-2.5 text-sm font-bold text-white"
           >
             {subscriptionActive ? 'Revisar planes' : 'Ir a activar membresía'}
           </Link>
@@ -213,11 +213,11 @@ function StepCard({
 }) {
   return (
     <div
-      className={`rounded-2xl border p-6 ventic-surface ${
+      className={`rounded-2xl border p-6 ventic-surface text-left ${
         done ? 'border-[var(--ventic-accent)]/40' : 'ventic-border'
       }`}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 justify-center sm:justify-start">
         <span
           className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
             done ? 'bg-[var(--ventic-accent)] text-white' : 'border ventic-border ventic-muted'

@@ -11,6 +11,7 @@ import {
   sendOneOnOneDeclinedToMember,
 } from '../../../../../../lib/oneOnOneMeetingEmails';
 import { PlatformUser } from '../../../../../../lib/platformUsers';
+import { consumeOneOnOnePrepaidCredit } from '../../../../../../lib/memberCompleteCoursePackage';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -44,9 +45,11 @@ export async function PATCH(req: NextRequest, context: Ctx) {
       );
     }
 
+    const usePrepaid = user ? await consumeOneOnOnePrepaidCredit(user.id) : false;
+
     const updated = await OneOnOneRequest.updateStatus(id, {
-      status: 'awaiting_payment',
-      payment_deadline_at: deadline,
+      status: usePrepaid ? 'paid' : 'awaiting_payment',
+      payment_deadline_at: usePrepaid ? null : deadline,
     });
 
     if (user && updated) {
@@ -63,7 +66,7 @@ export async function PATCH(req: NextRequest, context: Ctx) {
       }
     }
 
-    return NextResponse.json({ success: true, request: updated });
+    return NextResponse.json({ success: true, request: updated, prepaidUsed: usePrepaid });
   }
 
   if (action === 'propose_alternatives') {

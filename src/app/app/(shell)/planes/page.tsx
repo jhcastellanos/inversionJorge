@@ -2,6 +2,7 @@ import { Course, Membership } from '../../../../lib/models';
 import { requireMemberSession } from '../../../../lib/getCurrentMember';
 import PlatformPlansPanel from '../../../../components/platform/PlatformPlansPanel';
 import { getMonthlyBasePrice } from '../../../../lib/membershipPlans';
+import { getCompleteCoursePackagePublicInfo } from '../../../../lib/completeCoursePackageConfig';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,7 @@ export default async function AppPlanesPage() {
   });
 
   getMonthlyBasePrice(memberships);
+  const completePackage = await getCompleteCoursePackagePublicInfo();
 
   return (
     <PlatformPlansPanel
@@ -28,6 +30,7 @@ export default async function AppPlanesPage() {
       memberships={memberships}
       role={access.effectiveRole}
       subscriptionActive={access.subscriptionActive}
+      completePackage={completePackage}
       embedded
     />
   );

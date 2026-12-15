@@ -12,6 +12,7 @@ import { PlatformUser } from '../../../../lib/platformUsers';
 import { syncMemberEntitlementsByEmail } from '../../../../lib/membershipEntitlementSync';
 import { markOneOnOnePaidFromSession } from '../../../../lib/oneOnOneStripe';
 import { fulfillAlumnoPackageFromCheckoutSession } from '../../../../lib/alumnoPackageStripe';
+import { fulfillCompleteCoursePackageFromCheckoutSession } from '../../../../lib/completeCoursePackageStripe';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2023-10-16' });
 const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET!;
@@ -52,6 +53,15 @@ export async function POST(req: NextRequest) {
         console.log('✅ Paquete cursos (estudiante 1 año) activado');
       } catch (err) {
         console.error('❌ alumno_package fulfillment error:', err);
+      }
+    }
+
+    if (session.metadata?.type === 'complete_course_package') {
+      try {
+        await fulfillCompleteCoursePackageFromCheckoutSession(session);
+        console.log('✅ Paquete completo de clases activado');
+      } catch (err) {
+        console.error('❌ complete_course_package fulfillment error:', err);
       }
     }
     

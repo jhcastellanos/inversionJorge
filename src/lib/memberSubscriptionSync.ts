@@ -5,6 +5,8 @@ import { PlatformUser } from './platformUsers';
 import { parsePlatformRole, type PlatformRole, isPlatformStaffRole } from './platformRoles';
 import { resolveAutomatedMembershipRole } from './resolveMemberPlatformRole';
 import { userHasActiveAlumnoAccess } from './memberAlumnoAccess';
+import { userHasActiveTraderBundle } from './memberCompleteCoursePackage';
+import { ensurePlatformUserCompletePackageSchema } from './platformUserCompletePackageSchema';
 import { ensurePlatformUserAlumnoSchema } from './platformUserAlumnoSchema';
 import { ensurePlatformUserRoleManualSchema } from './platformUserRoleManualSchema';
 
@@ -82,6 +84,7 @@ export async function syncPlatformRoleWithSubscription(
   subscriptionActive: boolean
 ): Promise<PlatformUserRow> {
   await ensurePlatformUserAlumnoSchema();
+  await ensurePlatformUserCompletePackageSchema();
   await ensurePlatformUserRoleManualSchema();
   if (user.platform_role_manual) {
     return user;
@@ -92,8 +95,9 @@ export async function syncPlatformRoleWithSubscription(
     return user;
   }
 
+  const traderAccessActive = subscriptionActive || userHasActiveTraderBundle(user);
   const alumnoAccessActive = userHasActiveAlumnoAccess(user);
-  const targetRole = resolveAutomatedMembershipRole(subscriptionActive, alumnoAccessActive);
+  const targetRole = resolveAutomatedMembershipRole(traderAccessActive, alumnoAccessActive);
 
   if (user.stripe_customer_id || alumnoAccessActive) {
     if (user.platform_role !== targetRole) {

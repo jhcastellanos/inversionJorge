@@ -3,6 +3,7 @@
 import ResponsiveLanding from '../ResponsiveLanding';
 import { usePlatformPreferences } from './PlatformPreferencesProvider';
 import { PLATFORM_ROLE_LABELS, type PlatformRole } from '../../lib/platformRoles';
+import type { CompleteCoursePackagePublicInfo } from '../../lib/completeCoursePackagePublicTypes';
 
 type Props = {
   courses: unknown[];
@@ -10,6 +11,7 @@ type Props = {
   role: PlatformRole | null;
   subscriptionActive: boolean;
   embedded?: boolean;
+  completePackage?: CompleteCoursePackagePublicInfo;
 };
 
 export default function PlatformPlansPanel({
@@ -18,6 +20,7 @@ export default function PlatformPlansPanel({
   role,
   subscriptionActive,
   embedded = true,
+  completePackage,
 }: Props) {
   const { t } = usePlatformPreferences();
 
@@ -50,7 +53,13 @@ export default function PlatformPlansPanel({
         )}
       </header>
 
-      <ResponsiveLanding courses={courses} memberships={memberships} variant="ventic" stickyOffset={embedded ? 0 : 73} />
+      <ResponsiveLanding
+        courses={courses}
+        memberships={memberships}
+        variant="ventic"
+        stickyOffset={embedded ? 0 : 73}
+        completePackage={completePackage}
+      />
 
       {embedded && (
         <p className="mt-10 text-center text-sm ventic-muted">

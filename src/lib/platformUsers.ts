@@ -12,6 +12,8 @@ export type PlatformUserRow = {
   platform_role: string | null;
   platform_role_manual?: boolean;
   alumno_access_until: Date | null;
+  trader_bundle_until?: Date | null;
+  one_on_one_prepaid_credits?: number;
   onboarding_completed: boolean;
   created_at: Date;
   updated_at: Date;
@@ -195,6 +197,7 @@ export const PlatformUser = {
          WHERE stripe_customer_id IS NOT NULL
             OR discord_user_id IS NOT NULL
             OR (alumno_access_until IS NOT NULL AND alumno_access_until > NOW())
+            OR (trader_bundle_until IS NOT NULL AND trader_bundle_until > NOW())
          ORDER BY id ASC`
       );
       return result.rows;

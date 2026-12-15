@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
+import LandingScrollToAcceso from '../components/marketing/LandingScrollToAcceso';
 import LandingAuthPanel from '../components/platform/LandingAuthPanel';
 import LandingMarketingNav from '../components/marketing/LandingMarketingNav';
 import BootcampLandingPage from '../components/marketing/BootcampLandingPage';
@@ -98,11 +100,7 @@ export default async function LandingPage({ searchParams }: PageProps) {
 
   const authMode =
     searchParams?.register === '1' || searchParams?.auth === 'register' ? 'register' : 'login';
-  const showAuthPanel =
-    searchParams?.auth === 'login' ||
-    searchParams?.auth === 'register' ||
-    searchParams?.register === '1' ||
-    Boolean(returnTo);
+  const showAuthPanel = !session;
 
   const promoRaw = await PlatformLandingPromotion.getForPublic();
   const memberships = await Membership.findActive();
@@ -111,14 +109,20 @@ export default async function LandingPage({ searchParams }: PageProps) {
 
   return (
     <div className="min-h-screen ventic-bg ventic-text">
+      <Suspense fallback={null}>
+        <LandingScrollToAcceso />
+      </Suspense>
       <LandingMarketingNav showBootcampNav={promo.show_bootcamp} sessionBar={sessionBar ?? undefined} />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 pb-8 text-center">
         <BootcampLandingPage promo={promo} pricing={pricing} vipMember={vipMember} />
 
         {showAuthPanel && (
-          <section id="acceso" className="border-t ventic-border py-12 sm:py-16">
-            <div className="max-w-md mx-auto">
+          <section
+            id="acceso"
+            className="border-t ventic-border py-12 sm:py-16 flex flex-col items-center scroll-mt-24"
+          >
+            <div className="w-full max-w-md mx-auto text-left">
               <LandingAuthPanel
                 initialMode={authMode}
                 returnTo={returnTo ?? '/unirse'}
