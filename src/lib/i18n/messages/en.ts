@@ -43,6 +43,7 @@ export const en: Messages = {
     noEvents: 'No live or upcoming events. Check the calendar later.',
     liveNowTitle: 'LIVE NOW',
     upcomingTitle: 'UPCOMING EVENTS',
+    eventsAgendaTitle: 'SCHEDULED EVENTS',
     noMoreEvents: 'No more scheduled events.',
     featuredVideo: 'Featured video',
     join: 'Join',

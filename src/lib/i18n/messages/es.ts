@@ -41,6 +41,7 @@ export const es = {
     noEvents: 'No hay eventos en vivo ni próximos. Revisa el calendario más adelante.',
     liveNowTitle: 'EN VIVO AHORA',
     upcomingTitle: 'PRÓXIMOS EVENTOS',
+    eventsAgendaTitle: 'EVENTOS PROGRAMADOS',
     noMoreEvents: 'Sin más eventos programados.',
     featuredVideo: 'Video destacado',
     join: 'Unirse',

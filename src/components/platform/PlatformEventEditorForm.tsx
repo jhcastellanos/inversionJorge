@@ -160,14 +160,19 @@ export default function PlatformEventEditorForm({ mode, initial, onCancel, onSav
         </label>
 
         <label className="block">
-          <span className={adminLabel(isDark)}>Meeting link</span>
+          <span className={adminLabel(isDark)}>Canal de voz (Discord)</span>
           <input
             type="url"
             value={form.zoom_url}
             onChange={(e) => setForm((f) => ({ ...f, zoom_url: e.target.value }))}
             className={adminField(isDark)}
-            placeholder="https://us06web.zoom.us/j/…"
+            placeholder="https://discord.com/channels/servidor/canal"
           />
+          <p className={`text-[11px] mt-1.5 ${hintClass}`}>
+            Opcional. Si lo dejas vacío, al unirse se usará el canal por defecto del servidor (
+            <code className="text-[10px]">DISCORD_LIVE_VOICE_CHANNEL_URL</code>). Los miembros entran vía
+            redirección a Discord, no a Zoom.
+          </p>
         </label>
 
         <label className="block">

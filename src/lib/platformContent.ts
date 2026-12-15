@@ -193,6 +193,16 @@ export const PlatformCalendarEvent = {
     }
   },
 
+  async findById(id: number): Promise<PlatformCalendarEventRow | null> {
+    const client = await pool.connect();
+    try {
+      const result = await client.query(`SELECT * FROM platform_calendar_events WHERE id = $1`, [id]);
+      return result.rows[0] ?? null;
+    } finally {
+      client.release();
+    }
+  },
+
   async findAllAdmin(): Promise<PlatformCalendarEventRow[]> {
     const client = await pool.connect();
     try {

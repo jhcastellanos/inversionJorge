@@ -78,7 +78,7 @@ export default async function CalendarioPage() {
                     rel="noopener noreferrer"
                     className="inline-flex mt-4 rounded-lg bg-[var(--ventic-accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--ventic-accent-hover)]"
                   >
-                    Unirse en Zoom ↗
+                    Unirse en Discord ↗
                   </a>
                 )}
               </li>

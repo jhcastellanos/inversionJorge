@@ -23,6 +23,7 @@ import {
   type SerializedEvent,
 } from '../../lib/platformEventDisplay';
 import PlatformEventEditorForm, { type EventEditorPayload } from './PlatformEventEditorForm';
+import { isDiscordJoinUrl } from '../../lib/discordLiveVoice';
 import PlatformHomeVideoAdminSection from './PlatformHomeVideoAdminSection';
 import type { PlatformHomeVideoRow } from '../../lib/platformHomeVideo';
 
@@ -80,6 +81,12 @@ function EventsList({ initialEvents }: { initialEvents: SerializedEvent[] }) {
   };
 
   const payloadFromForm = (form: EventEditorPayload) => {
+    const discordCustom = form.zoom_url.trim();
+    if (discordCustom && !isDiscordJoinUrl(discordCustom)) {
+      throw new Error(
+        'El enlace debe ser de Discord (discord.com/channels/… o discord.gg/…), o déjalo vacío para el canal por defecto.'
+      );
+    }
     const starts = new Date(form.starts_at);
     const ends = new Date(starts.getTime() + form.duration_minutes * 60 * 1000);
     return {
@@ -266,7 +273,7 @@ function EventsList({ initialEvents }: { initialEvents: SerializedEvent[] }) {
                             rel="noopener noreferrer"
                             className={`${adminLinkAccent(isDark)} hover:underline truncate max-w-full sm:max-w-md`}
                           >
-                            Zoom ↗
+                            Discord ↗
                           </a>
                         )}
                       </p>

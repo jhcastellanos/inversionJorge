@@ -9,10 +9,11 @@ import { PlatformCalendarEvent } from '../../lib/platformContent';
 import { PlatformHomeVideo } from '../../lib/platformHomeVideo';
 import {
   filterEventsByMemberAccess,
+  isEventLive,
   isEventVisibleOnHome,
   serializeEvent,
-  splitLiveAndUpcoming,
 } from '../../lib/platformEventDisplay';
+import { resolveEventDiscordChannelLabel } from '../../lib/discordLiveVoice';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -43,7 +44,13 @@ export default async function AppHomePage() {
     (e) => isEventVisibleOnHome(e, now)
   );
 
-  const { live, upcoming } = splitLiveAndUpcoming(publishedVisible, now);
+  const homeEvents = publishedVisible
+    .map((row) => ({
+      ...serializeEvent(row),
+      isLive: isEventLive(row, now),
+      discordChannelLabel: resolveEventDiscordChannelLabel(row),
+    }))
+    .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
 
   const staffAlertCounts = isPlatformStaffRole(access.role)
     ? await getStaffAlertCountsIfNeeded(access.role)
@@ -61,8 +68,7 @@ export default async function AppHomePage() {
       <PlatformHomeHub
         user={{ full_name: user.full_name, email: user.email }}
         contactSupportForRoleUpgrade={access.contactSupportForRoleUpgrade}
-        live={live.map(serializeEvent)}
-        upcoming={upcoming.map(serializeEvent)}
+        homeEvents={homeEvents}
         homeVideo={homeVideo ? { title: homeVideo.title, embed: homeVideo.embed } : null}
       />
     </>

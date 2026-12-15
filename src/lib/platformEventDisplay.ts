@@ -8,6 +8,7 @@ import {
   type EventLevel,
   type LiveEventTier,
 } from './platformRoles';
+import { resolveEventDiscordVoiceUrl } from './discordLiveVoice';
 
 const DISPLAY_TZ = 'America/New_York';
 
@@ -149,15 +150,19 @@ export type SerializedEvent = {
   suppress_live: boolean;
 };
 
+export type HomeFeedEvent = SerializedEvent & {
+  isLive: boolean;
+  discordChannelLabel: string;
+};
+
+/** Ruta interna que valida acceso y redirige al canal de voz en Discord. */
 export function getEventJoinUrl(ev: {
+  id?: number;
   zoom_url?: string | null;
-  description?: string | null;
 }): string | null {
-  const zoom = ev.zoom_url?.trim();
-  if (zoom && /^https?:\/\//i.test(zoom)) return zoom;
-  const desc = ev.description?.trim();
-  if (desc?.startsWith('http')) return desc.split(/\s/)[0];
-  return null;
+  if (ev.id == null) return null;
+  if (!resolveEventDiscordVoiceUrl(ev)) return null;
+  return `/api/member/calendar-events/${ev.id}/join`;
 }
 
 export function eventDurationMinutes(startsAt: Date, endsAt: Date | null): number {
