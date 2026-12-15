@@ -13,6 +13,7 @@ import { syncMemberEntitlementsByEmail } from '../../../../lib/membershipEntitle
 import { markOneOnOnePaidFromSession } from '../../../../lib/oneOnOneStripe';
 import { fulfillAlumnoPackageFromCheckoutSession } from '../../../../lib/alumnoPackageStripe';
 import { fulfillCompleteCoursePackageFromCheckoutSession } from '../../../../lib/completeCoursePackageStripe';
+import { revokeAccessAfterLostDispute } from '../../../../lib/stripeDisputeRevocation';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2023-10-16' });
 const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET!;
@@ -250,6 +251,15 @@ export async function POST(req: NextRequest) {
       } catch (error) {
         console.error('❌ Error creating subscription from invoice:', error);
       }
+    }
+  }
+
+  if (event.type === 'charge.dispute.closed') {
+    const dispute = event.data.object as Stripe.Dispute;
+    try {
+      await revokeAccessAfterLostDispute(dispute);
+    } catch (err) {
+      console.error('❌ Error procesando disputa perdida:', err);
     }
   }
 

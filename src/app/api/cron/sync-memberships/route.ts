@@ -3,6 +3,7 @@ import {
   syncAllPlatformMemberEntitlements,
   syncAllStripeLinkedMembers,
 } from '../../../../lib/membershipEntitlementSync';
+import { syncLostDisputesFromStripe } from '../../../../lib/stripeDisputeRevocation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,8 +22,10 @@ export async function GET(req: NextRequest) {
   }
 
   const scope = req.nextUrl.searchParams.get('scope');
-  const fullPlatform =
-    scope !== 'linked';
+  const fullPlatform = scope !== 'linked';
+  const skipDisputes = req.nextUrl.searchParams.get('skip_disputes') === '1';
+
+  const disputes = skipDisputes ? null : await syncLostDisputesFromStripe();
 
   const results = fullPlatform
     ? await syncAllPlatformMemberEntitlements({ enforceInactiveWithoutStripe: true })
@@ -36,6 +39,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     ok: true,
     mode: fullPlatform ? 'full_platform' : 'stripe_discord_linked',
+    disputes,
     total: results.length,
     changed: changed.length,
     downgraded: downgraded.length,
