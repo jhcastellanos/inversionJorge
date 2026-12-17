@@ -154,6 +154,19 @@ export const PlatformUser = {
     }
   },
 
+  async updatePasswordHash(id: number, password_hash: string): Promise<PlatformUserRow | null> {
+    const client = await pool.connect();
+    try {
+      const result = await client.query(
+        `UPDATE platform_users SET password_hash = $1, updated_at = NOW() WHERE id = $2 RETURNING *`,
+        [password_hash, id]
+      );
+      return result.rows[0] ?? null;
+    } finally {
+      client.release();
+    }
+  },
+
   async linkGoogleId(id: number, googleId: string) {
     const client = await pool.connect();
     try {

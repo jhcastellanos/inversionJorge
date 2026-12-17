@@ -123,7 +123,7 @@ export default function MemberAuthForm({
                 href="/recuperar-contrasena"
                 className="text-xs font-medium text-[var(--ventic-accent)] hover:underline"
               >
-                ¿Olvidaste tu contraseña?
+                Nueva contraseña
               </Link>
             ) : null}
           </div>
