@@ -19,6 +19,18 @@ export function discordLinkDestination(returnTo?: string | null): string {
 
 /** Obliga registro/login antes de continuar (p. ej. planes o post-pago). */
 export function signupUrlForEnrollment(returnTo: string): string {
-  const safe = safeMemberNextPath(returnTo) ?? '/planes';
-  return `/?register=1&returnTo=${encodeURIComponent(safe)}`;
+  return memberRegisterUrl(returnTo);
+}
+
+/** Página dedicada de registro (paso 1 del flujo guiado). */
+export function memberRegisterUrl(returnTo?: string | null): string {
+  const safe = safeMemberNextPath(returnTo) ?? '/unirse';
+  return `/registro?returnTo=${encodeURIComponent(safe)}`;
+}
+
+/** Página dedicada de inicio de sesión. */
+export function memberLoginUrl(returnTo?: string | null): string {
+  const safe = safeMemberNextPath(returnTo);
+  if (!safe) return '/login';
+  return `/login?returnTo=${encodeURIComponent(safe)}`;
 }

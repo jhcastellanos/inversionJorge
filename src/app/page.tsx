@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import LandingScrollToAcceso from '../components/marketing/LandingScrollToAcceso';
-import LandingAuthPanel from '../components/platform/LandingAuthPanel';
+import LandingAccesoChooser from '../components/marketing/LandingAccesoChooser';
 import LandingMarketingNav from '../components/marketing/LandingMarketingNav';
 import BootcampLandingPage from '../components/marketing/BootcampLandingPage';
 import { verifyMemberJwt, MEMBER_COOKIE } from '../lib/memberAuth';
@@ -98,8 +98,17 @@ export default async function LandingPage({ searchParams }: PageProps) {
     }
   }
 
-  const authMode =
-    searchParams?.register === '1' || searchParams?.auth === 'register' ? 'register' : 'login';
+  if (!session) {
+    if (searchParams?.register === '1' || searchParams?.auth === 'register') {
+      const q = returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : '';
+      redirect(`/registro${q}`);
+    }
+    if (searchParams?.auth === 'login') {
+      const q = returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : '';
+      redirect(`/login${q}`);
+    }
+  }
+
   const showAuthPanel = !session;
 
   const promoRaw = await PlatformLandingPromotion.getForPublic();
@@ -123,11 +132,7 @@ export default async function LandingPage({ searchParams }: PageProps) {
             className="border-t ventic-border py-12 sm:py-16 flex flex-col items-center scroll-mt-24"
           >
             <div className="w-full max-w-md mx-auto text-left">
-              <LandingAuthPanel
-                initialMode={authMode}
-                returnTo={returnTo ?? '/unirse'}
-                headline={authMode === 'register' ? 'Paso 1 — Crea tu cuenta' : 'Inicia sesión'}
-              />
+              <LandingAccesoChooser returnTo={returnTo ?? '/unirse'} />
             </div>
           </section>
         )}

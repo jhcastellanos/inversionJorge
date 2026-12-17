@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 
-/** Desplaza a #acceso cuando el usuario entra con ancla o ?auth= / ?register= */
+/** Desplaza a #acceso cuando el usuario entra con ancla (/?register= redirige a /registro). */
 export default function LandingScrollToAcceso() {
   const searchParams = useSearchParams();
 

@@ -230,7 +230,7 @@ export default function BootcampLandingPage({
           <Link href={vipCta} className="rounded-lg bg-[var(--ventic-accent)] px-6 py-3 text-sm font-bold text-white">
             Únete al VIP de Inversión Real
           </Link>
-          <Link href="#acceso" className="rounded-lg border ventic-border px-6 py-3 text-sm font-semibold ventic-text">
+          <Link href="/login" className="rounded-lg border ventic-border px-6 py-3 text-sm font-semibold ventic-text">
             Ya tengo una cuenta
           </Link>
         </div>

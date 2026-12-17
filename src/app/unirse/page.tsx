@@ -21,7 +21,7 @@ export default async function UnirsePage({ searchParams }: PageProps) {
   const token = cookies().get(MEMBER_COOKIE)?.value;
   const session = token ? verifyMemberJwt(token) : null;
   if (!session) {
-    redirect(`/?register=1&returnTo=${encodeURIComponent('/unirse')}`);
+    redirect(`/registro?returnTo=${encodeURIComponent('/unirse')}`);
   }
 
   const user = await PlatformUser.findById(session.userId);

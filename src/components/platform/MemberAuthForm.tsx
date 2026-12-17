@@ -3,7 +3,12 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { discordLinkDestination, postAuthDestination } from '../../lib/memberEnrollmentFlow';
+import {
+  discordLinkDestination,
+  memberLoginUrl,
+  memberRegisterUrl,
+  postAuthDestination,
+} from '../../lib/memberEnrollmentFlow';
 
 type Mode = 'login' | 'register';
 
@@ -57,7 +62,12 @@ export default function MemberAuthForm({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Error');
 
-      if (!data.discordLinked) {
+      const afterEnroll = returnTo ?? '/unirse';
+      if (mode === 'register') {
+        router.push(
+          !data.discordLinked ? discordLinkDestination(afterEnroll) : postAuthDestination(afterEnroll)
+        );
+      } else if (!data.discordLinked) {
         router.push(discordLinkDestination(returnTo));
       } else if (returnTo) {
         router.push(postAuthDestination(returnTo));
@@ -106,7 +116,17 @@ export default function MemberAuthForm({
           />
         </div>
         <div>
-          <label className={labelClass}>Contraseña</label>
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <label className={`${labelClass} mb-0`}>Contraseña</label>
+            {mode === 'login' ? (
+              <Link
+                href="/recuperar-contrasena"
+                className="text-xs font-medium text-[var(--ventic-accent)] hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </Link>
+            ) : null}
+          </div>
           <input
             type="password"
             required
@@ -114,6 +134,7 @@ export default function MemberAuthForm({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={inputClass}
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
           />
         </div>
         <button
@@ -165,14 +186,14 @@ export default function MemberAuthForm({
           {mode === 'login' ? (
             <>
               ¿No tienes cuenta?{' '}
-              <Link href="/?register=1" className="font-semibold text-blue-700 hover:underline">
-                Regístrate
+              <Link href={memberRegisterUrl(returnTo)} className="font-semibold text-blue-700 hover:underline">
+                Crear cuenta
               </Link>
             </>
           ) : (
             <>
               ¿Ya tienes cuenta?{' '}
-              <Link href="/" className="font-semibold text-blue-900 hover:underline">
+              <Link href={memberLoginUrl(returnTo)} className="font-semibold text-blue-900 hover:underline">
                 Inicia sesión
               </Link>
             </>

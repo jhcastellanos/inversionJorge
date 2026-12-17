@@ -109,3 +109,47 @@ export async function sendMemberSubscriptionThankYouEmail(
     throw new Error(`Subscription thank-you email: ${JSON.stringify(response.error)}`);
   }
 }
+
+export async function sendMemberPasswordResetEmail(params: {
+  toEmail: string;
+  fullName: string;
+  resetUrl: string | null;
+  googleOnly: boolean;
+}): Promise<void> {
+  if (!process.env.RESEND_API_KEY) {
+    console.warn('RESEND_API_KEY no configurada; omitiendo email de recuperación');
+    return;
+  }
+
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  const firstName = getFirstNameFromAlias(params.fullName);
+  const loginUrl = escapeHtml(`${getSiteBaseUrl()}/login`);
+
+  const bodyHtml = params.googleOnly
+    ? `
+  <p>Recibimos una solicitud para restablecer la contraseña de tu cuenta en <strong>Inversión Real</strong>.</p>
+  <p>Tu acceso está vinculado a <strong>Google</strong>, no a una contraseña local. Usa el botón «Google» en la página de inicio de sesión:</p>
+  <p><a href="${loginUrl}" style="color: #1e40af;">${loginUrl}</a></p>
+  <p>Si no solicitaste este correo, puedes ignorarlo.</p>
+  `
+    : `
+  <p>Recibimos una solicitud para restablecer la contraseña de tu cuenta en <strong>Inversión Real</strong>.</p>
+  <p>Haz clic en el enlace (válido 1 hora):</p>
+  <p><a href="${escapeHtml(params.resetUrl ?? '')}" style="color: #1e40af; word-break: break-all;">Restablecer contraseña</a></p>
+  <p>Si el botón no funciona, copia y pega esta URL en el navegador:<br><span style="font-size: 12px;">${escapeHtml(params.resetUrl ?? '')}</span></p>
+  <p>Si no solicitaste este cambio, ignora este correo. Tu contraseña actual seguirá vigente.</p>
+  `;
+
+  const html = memberEmailShell(firstName, bodyHtml);
+
+  const response = await resend.emails.send({
+    from: getFromAddress(),
+    to: params.toEmail.trim().toLowerCase(),
+    subject: 'Restablecer contraseña – Inversión Real',
+    html,
+  });
+
+  if (response.error) {
+    throw new Error(`Password reset email: ${JSON.stringify(response.error)}`);
+  }
+}

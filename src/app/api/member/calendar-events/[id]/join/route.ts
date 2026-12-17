@@ -15,10 +15,9 @@ type Ctx = { params: { id: string } };
 export async function GET(req: NextRequest, context: Ctx) {
   const session = getMemberFromRequest(req);
   if (!session) {
-    const login = new URL('/', req.url);
-    login.searchParams.set('auth', 'login');
-    login.searchParams.set('returnTo', req.nextUrl.pathname);
-    return NextResponse.redirect(login);
+    return NextResponse.redirect(
+      new URL(`/login?returnTo=${encodeURIComponent(req.nextUrl.pathname)}`, req.url)
+    );
   }
 
   const id = Number.parseInt(context.params.id, 10);

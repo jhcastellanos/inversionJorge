@@ -49,10 +49,7 @@ export default function LandingMarketingNav({ showBootcampNav, sessionBar }: Pro
           <DiscordJoinButton variant="outline" className="hidden sm:inline-flex" />
           {sessionBar ?? (
             <>
-              <Link
-                href={anchor('acceso')}
-                className="text-sm font-medium ventic-muted hover:ventic-text px-2"
-              >
+              <Link href="/login" className="text-sm font-medium ventic-muted hover:ventic-text px-2">
                 Iniciar sesión
               </Link>
               <Link
@@ -86,7 +83,7 @@ export default function LandingMarketingNav({ showBootcampNav, sessionBar }: Pro
             </a>
           ))}
           {!sessionBar && (
-            <Link href={anchor('acceso')} className="block text-sm font-medium ventic-muted" onClick={() => setOpen(false)}>
+            <Link href="/login" className="block text-sm font-medium ventic-muted" onClick={() => setOpen(false)}>
               Iniciar sesión
             </Link>
           )}
